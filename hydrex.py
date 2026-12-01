@@ -44,7 +44,9 @@ KEYWORDS = {
     "verdade", "falso", "como", "num", "dec", "txt", "bit", "lista",
     "tamanho", "para_num", "para_dec", "raiz"
 }
-
+# Tabela de tokens com ordem estratégica (Maximal Munch / Casamento mais longo):
+# Tokens compostos (ex: DEC_LIT '3.14', ASSIGN '#=', NEQ '!=?') precedem os simples
+# para evitar quebra indevida em sub-tokens durante a varredura da regex.
 TOKEN_SPECS = [
     ("DEC_LIT",   r"[0-9]+\.[0-9]+"),
     ("INT_LIT",   r"[0-9]+"),
@@ -78,7 +80,8 @@ TOKEN_SPECS = [
     ("LBRACE",    r"\{"),
     ("RBRACE",    r"\}"),
 ]
-
+# Compila todas as regras léxicas em uma única expressão regular com grupos nomeados,
+# garantindo reconhecimento linear O(n) e identificação imediata do tipo de token.
 MASTER_REGEX = re.compile("|".join(f"(?P<{name}>{pattern})" for name, pattern in TOKEN_SPECS))
 
 
@@ -121,6 +124,8 @@ def tokenize(codigo: str) -> List[Token]:
             continue
 
         # Literal de texto malformado
+        # Desambiguação léxica: palavras que casam com o padrão de identificador (ID),
+        # mas pertencem ao conjunto de palavras reservadas (KEYWORDS), são promovidas.
         if ch == '"':
             m_str = re.match(r'"(?:[^"\\\n]|\\["\\n])*"', codigo[pos:])
             if not m_str:
@@ -147,6 +152,8 @@ def tokenize(codigo: str) -> List[Token]:
 # ==============================================================================
 # 2. NÓS DA ÁRVORE SINTÁTICA ABSTRATA (AST)
 # ==============================================================================
+# Representação interna dos tipos da Hydrex (primitivos, 'lista{T, N}' e 'molde').
+# Implementa __eq__ estrutural para validação de compatibilidade na análise semântica.
 @dataclass
 class TipoNo:
     nome: str
@@ -293,7 +300,8 @@ class Devolver:
     expr: Optional[Any]
     linha: int
 
-
+# Nó de expressão binária na AST: armazena a linha de origem (para diagnóstico) e
+# o campo 'tipo_inferido', preenchido pelo semântico e consumido pelo gerador LLVM.
 @dataclass
 class BinOp:
     op: str
@@ -327,6 +335,9 @@ class Programa:
 # ==============================================================================
 # 3. ANALISADOR SINTÁTICO (PARSER LL(1) DESCENDENTE RECURSIVO)
 # ==============================================================================
+# Analisador Sintático Descendente Recursivo Preditivo LL(1):
+# Decide cada regra da gramática olhando apenas 1 token à frente (self.atual()),
+# sem necessidade de retrocesso (backtracking).
 class Parser:
     def __init__(self, tokens: List[Token]):
         self.tokens = tokens
@@ -350,7 +361,8 @@ class Parser:
             return tok
         erro_msg = msg or f"Esperado token '{tipo_esperado}', mas encontrado '{tok.valor or tok.tipo}'."
         raise HydrexError("Sintático", tok.linha, erro_msg)
-
+# Nível raiz do programa: restringe declarações globais exclusivamente a 'molde',
+# 'fixo', 'var' ou 'rotina', rejeitando sentenças soltas fora de escopo de rotina.
     def parse(self) -> Programa:
         self.decls_parciais = []
         while self.atual().tipo != "EOF":
@@ -491,7 +503,8 @@ class Parser:
         if tok.tipo == "DEVOLVER":
             return self.parse_devolver()
         raise HydrexError("Sintático", tok.linha, f"Sentença inesperada iniciada por '{tok.valor}'.")
-
+# Resolve acessos encadeados a estruturas compostas (ex: turma#0@nota),
+# combinando indexação de listas ('#') e acesso a campos de moldes ('@').
     def parse_alvo(self) -> Alvo:
         tok_id = self.consumir("ID", "Esperado identificador de variável.")
         acessos: List[Tuple[str, Any]] = []
@@ -629,7 +642,8 @@ class Parser:
             dir_node = self.parse_rel()
             node = BinOp("e", node, dir_node, op.linha)
         return node
-
+# Operadores relacionais são não associativos (usa 'if' em vez de 'while') e
+# bloqueiam explicitamente o encadeamento de comparações (ex: 'a < b < c').
     def parse_rel(self) -> Any:
         node = self.parse_add()
         if self.atual().tipo in ("EQ", "NEQ", "LT", "GT", "LE", "GE"):
@@ -642,7 +656,8 @@ class Parser:
                 )
             node = BinOp(op.valor, node, dir_node, op.linha)
         return node
-
+# Eliminação de recursão à esquerda via laço 'while': preserva a associatividade
+# à esquerda ((a + b) + c) sem risco de estouro de pilha (stack overflow).
     def parse_add(self) -> Any:
         node = self.parse_mul()
         while self.atual().tipo in ("PLUS", "MINUS"):
@@ -666,7 +681,8 @@ class Parser:
             dir_node = self.parse_pot()
             node = BinOp("^", node, dir_node, op.linha)
         return node
-
+# Potenciação ('^') implementada com recursão à direita (self.parse_pot()),
+# garantindo que '2 ^ 3 ^ 2' seja agrupado como '2 ^ (3 ^ 2)'.
     def parse_un(self) -> Any:
         if self.atual().tipo in ("MINUS", "NAO"):
             if self.atual().valor == "-":
@@ -723,6 +739,8 @@ class Simbolo:
     mutavel: bool
     global_scope: bool
 
+# Gerencia a tabela de símbolos em pilha de escopos (self.escopos[0] = global),
+# o dicionário de layouts de 'molde's e as assinaturas das 'rotina's.
 
 class SemanticAnalyzer:
     def __init__(self):
@@ -760,7 +778,10 @@ class SemanticAnalyzer:
             return
         if tipo.nome not in self.moldes:
             raise HydrexError("Semântico", linha, f"Tipo ou molde '{tipo.nome}' desconhecido.")
-
+# Análise semântica em 4 passadas sobre a AST:
+# 1) Registra nomes de moldes; 2) Valida tipos dos campos;
+# 3) Registra assinaturas de rotinas (habilitando recursão/chamadas mútuas) e 'principal';
+# 4) Valida variáveis/constantes globais e os corpos das rotinas.
     def analisar(self, prog: Programa):
         for decl in prog.declaracoes:
             if isinstance(decl, DeclMolde):
@@ -831,7 +852,8 @@ class SemanticAnalyzer:
             if t_val != sent.tipo:
                 raise HydrexError("Semântico", sent.linha, f"Tipo incompatível na constante '{sent.nome}': esperado '{sent.tipo}', obtido '{t_val}'.")
             self.declarar(Simbolo(sent.nome, "CONST", sent.tipo, False, False), sent.linha)
-
+        # Garante a imutabilidade de constantes ('fixo') verificando a flag 'sim.mutavel'
+        # antes de permitir atribuição ('#='), incremento ('incr'/'decr') ou 'capturar'.
         elif isinstance(sent, Atribuicao):
             sim = self.buscar(sent.alvo.base, sent.linha)
             if not sim.mutavel:
@@ -915,7 +937,8 @@ class SemanticAnalyzer:
                 t_expr = self.inferir_expr(sent.expr)
                 if t_expr != ret_esperado:
                     raise HydrexError("Semântico", sent.linha, f"Tipo de retorno incompatível: esperado '{ret_esperado}', obtido '{t_expr}'.")
-
+    # Navega passo a passo pelos modificadores ('#' e '@') de um alvo composto,
+    # validando limites estáticos de listas [0..N-1] e existência de campos em moldes.
     def resolver_alvo(self, alvo: Alvo) -> TipoNo:
         sim = self.buscar(alvo.base, alvo.linha)
         tipo_corrente = sim.tipo
@@ -1081,7 +1104,8 @@ class LLVMCodeGen:
     def novo_label(self, prefixo: str) -> str:
         self.label_count += 1
         return f"{prefixo}_{self.label_count}"
-
+    # Mapeamento de tipos Hydrex -> LLVM IR:
+    # num -> i64 | dec -> double | bit -> i1 | txt -> ptr | lista -> [N x T] | molde -> %Nome
     def llvm_tipo(self, t: TipoNo) -> str:
         if t.nome == "num":
             return "i64"
@@ -1212,7 +1236,8 @@ class LLVMCodeGen:
 
     def emit(self, linha: str):
         self.func_lines.append(f"  {linha}")
-
+    # Traduz 'rotina principal || -> vazio' para 'define i32 @main()' conforme exigido
+    # pelo linker C/SO, alocando parâmetros na pilha via 'alloca' + 'store' (forma SSA).
     def gerar_rotina(self, rot: DeclRotina):
         self.reg_count = 0
         self.escopos_var.append({})
@@ -1250,6 +1275,8 @@ class LLVMCodeGen:
     def gerar_sentenca(self, sent: Any, is_main: bool) -> bool:
         if self.parou_por_erro:
             return True
+        # Injeta comentários '; [Linha X .hyd]' no módulo LLVM IR antes de cada sentença
+        # para permitir auditoria direta entre o código-fonte e as instruções geradas.
         linha_num = getattr(sent, "linha", None)
         if self.linha_limite is not None and isinstance(linha_num, int) and linha_num >= self.linha_limite:
             self.parou_por_erro = True
@@ -1456,7 +1483,8 @@ class LLVMCodeGen:
             return True
 
         return False
-
+    # Calcula endereços efetivos de memória usando 'getelementptr inbounds' (GEP):
+    # utiliza índice i64 para elementos de array e índice i32 para campos de struct (%Molde).
     def gerar_ptr_alvo(self, alvo: Alvo) -> Tuple[str, TipoNo]:
         ptr, tipo = self.buscar_ptr(alvo.base)
         for modo, dado in alvo.acessos:
@@ -1622,7 +1650,9 @@ def encontrar_clang() -> Optional[str]:
                 return caminho
     return None
 
-
+# Pipeline completo exigido pelo item 3.2(c):
+# I) Lê código-fonte da stdin; II) Emite erro + linha na stdout em caso de falha;
+# III) Imprime o módulo LLVM IR na stdout e invoca o 'clang' para gerar o executável.
 def main():
     is_windows = platform.system() == "Windows"
     output_bin = "programa.exe" if is_windows else "programa"
@@ -1661,7 +1691,7 @@ def main():
         # II. Gerar na saída padrão o erro léxico/sintático/semântico e a linha
         print(str(err))
         if debug_ir:
-            print("=======================")
+            print("===========================================================")
             print(f"; [CÓDIGO INTERMEDIÁRIO PARCIAL - Compilação interrompida na Fase {err.fase}]")
             print(f"; --> Erro percebido na linha {err.linha}: {err.mensagem}")
             linhas_src = codigo_fonte.splitlines()
