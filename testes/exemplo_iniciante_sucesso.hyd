@@ -1,0 +1,24 @@
+$& Nível Iniciante (Item 3.2.d) - Caso de Sucesso &$
+molde Ponto ~>
+    x : dec.
+    y : dec.
+<~
+
+rotina principal || -> vazio ~>
+    var a : num.
+    var b : num.
+    var p : Ponto.
+    var dist : dec.
+    var flag : bit.
+
+    emitir <- "Digite dois numeros inteiros (ex: 3 e 4):".
+    capturar -> a.
+    capturar -> b.
+
+    p@x #= a ^ 2.
+    p@y #= b ^ 2.
+    dist #= raiz|p@x + p@y|.
+    flag #= (a > 0 e b !=? 0) ou nao (a =? minus 1).
+
+    emitir <- "Soma: ", a + b, " | Resto: ", a % b, " | Distancia: ", dist, " | Flag: ", flag.
+<~

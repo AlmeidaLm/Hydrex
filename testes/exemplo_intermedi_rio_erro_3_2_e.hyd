@@ -1,0 +1,8 @@
+$& Nível Intermediário (Item 3.2.e) - Caso de Erro Sintático na Linha 5 &$
+rotina principal || -> vazio ~>
+    var x : num.
+    x #= 5.
+    caso x > 0 e x < 10 < 20 ~>
+        emitir <- x.
+    <~
+<~

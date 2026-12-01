@@ -1,0 +1,29 @@
+$& Nível Avançado (Item 3.2.f) - Caso de Sucesso &$
+fixo PESO como dec #= 2.0.
+var chamadas : num.
+
+rotina calcular |v como lista{dec, 4}, n como num| -> dec ~>
+    var total : dec.
+    var idx : num.
+    total #= 0.0.
+    varrer idx de 0 ate n - 1 ~>
+        total #= total + (v#idx * PESO).
+    <~
+    incr chamadas.
+    devolver total / para_dec|n|.
+<~
+
+rotina principal || -> vazio ~>
+    chamadas #= 0.
+    var dados : lista{dec, 4}.
+    var i : num.
+    var res : dec.
+
+    emitir <- "Digite 4 numeros reais:".
+    varrer i de 0 ate 3 ~>
+        capturar -> dados#i.
+    <~
+
+    res #= exec calcular|dados, 4|.
+    emitir <- "Media ponderada: ", res, " | Chamadas globais: ", chamadas.
+<~

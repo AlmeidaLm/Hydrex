@@ -1,0 +1,6 @@
+$& Nível Avançado (Item 3.2.f) - Caso de Erro Semântico na Linha 5 &$
+fixo LIMITE como num #= 100.
+
+rotina principal || -> vazio ~>
+    LIMITE #= 200.
+<~

@@ -1,0 +1,7 @@
+$& Nível Iniciante (Item 3.2.d) - Caso de Erro Semântico na Linha 6 &$
+rotina principal || -> vazio ~>
+    var x : num.
+    var y : dec.
+    x #= 10.
+    y #= x + 2.5.
+<~

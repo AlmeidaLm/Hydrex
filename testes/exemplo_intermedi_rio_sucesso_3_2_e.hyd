@@ -1,0 +1,24 @@
+$& Nível Intermediário (Item 3.2.e) - Caso de Sucesso &$
+rotina principal || -> vazio ~>
+    var valores : lista{num, 5}.
+    var i : num.
+    var soma : num.
+    i #= 0.
+    soma #= 0.
+
+    emitir <- "Informe 5 numeros inteiros:".
+    ciclo i < tamanho|valores| ~>
+        capturar -> valores#i.
+        incr i.
+    <~
+
+    var k : num.
+    varrer k de 0 ate 4 ~>
+        caso valores#k >= 10 ~>
+            soma #= soma + valores#k.
+        <~ senao ~>
+            emitir <- "Valor menor que 10 ignorado: ", valores#k.
+        <~
+    <~
+    emitir <- "Soma dos valores >= 10: ", soma.
+<~
