@@ -1,0 +1,40 @@
+fixo CAP_MAX como num #= 3000.
+
+rotina principal || -> vazio ~>
+    var vet : lista{num, 3000}.
+    var qtd : num.
+    var i : num.
+    var j : num.
+    var aux : num.
+    var limite : num.
+    var max_idx : num.
+
+    capturar -> qtd.
+
+    caso (qtd < 1) ou (qtd > CAP_MAX) ~>
+        emitir <- "Erro: a quantidade deve estar entre 1 e ", CAP_MAX.
+        devolver.
+    <~
+
+    max_idx #= qtd - 1.
+
+    varrer i de 0 ate max_idx ~>
+        capturar -> vet#i.
+    <~
+
+    varrer i de 0 ate (max_idx - 1) ~>
+        limite #= (max_idx - 1) - i.
+        varrer j de 0 ate limite ~>
+            caso vet#j > vet#(j + 1) ~>
+                aux #= vet#j.
+                vet#j #= vet#(j + 1).
+                vet#(j + 1) #= aux.
+            <~
+        <~
+    <~
+
+    emitir <- "Vetor ordenado:".
+    varrer i de 0 ate max_idx ~>
+        emitir <- vet#i.
+    <~
+<~

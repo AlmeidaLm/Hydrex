@@ -1,8 +1,10 @@
-$& Nível Intermediário (Item 3.2.e) - Caso de Erro Sintático na Linha 5 &$
+$& 3.2(e) Intermediário - Erro: Condição não-booleana ('num' em vez de 'bit') no 'caso' &$
+
 rotina principal || -> vazio ~>
-    var x : num.
-    x #= 5.
-    caso x > 0 e x < 10 < 20 ~>
-        emitir <- x.
+    var contador : num.
+    contador #= 5.
+
+    caso contador ~>
+        emitir <- "Invalido".
     <~
 <~

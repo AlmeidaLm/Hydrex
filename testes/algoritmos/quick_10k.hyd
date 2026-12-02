@@ -1,0 +1,67 @@
+$& Teste 6: Quick Sort recursivo com quantidade dinâmica (1 até 10000) &$
+
+fixo CAP_MAX como num #= 10000.
+var vet : lista{num, 10000}.
+
+rotina particionar |esq como num, dir como num| -> num ~>
+    var pivo : num.
+    var i : num.
+    var j : num.
+    var aux : num.
+    var fim_loop : num.
+
+    pivo #= vet#dir.
+    i #= esq - 1.
+    fim_loop #= dir - 1.
+
+    varrer j de esq ate fim_loop ~>
+        caso vet#j <= pivo ~>
+            incr i.
+            aux #= vet#i.
+            vet#i #= vet#j.
+            vet#j #= aux.
+        <~
+    <~
+
+    aux #= vet#(i + 1).
+    vet#(i + 1) #= vet#dir.
+    vet#dir #= aux.
+
+    devolver i + 1.
+<~
+
+rotina quicksort |esq como num, dir como num| -> vazio ~>
+    var p : num.
+
+    caso esq < dir ~>
+        p #= exec particionar |esq, dir|.
+        exec quicksort |esq, p - 1|.
+        exec quicksort |p + 1, dir|.
+    <~
+<~
+
+rotina principal || -> vazio ~>
+    var qtd : num.
+    var i : num.
+    var max_idx : num.
+
+    capturar -> qtd.
+
+    caso (qtd < 1) ou (qtd > CAP_MAX) ~>
+        emitir <- "Erro: a quantidade deve estar entre 1 e ", CAP_MAX.
+        devolver.
+    <~
+
+    max_idx #= qtd - 1.
+
+    varrer i de 0 ate max_idx ~>
+        capturar -> vet#i.
+    <~
+
+    exec quicksort |0, max_idx|.
+
+    emitir <- "Vetor ordenado (Quick Sort):".
+    varrer i de 0 ate max_idx ~>
+        emitir <- vet#i.
+    <~
+<~

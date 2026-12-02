@@ -154,7 +154,7 @@ def tokenize(codigo: str) -> List[Token]:
 # ==============================================================================
 # Representação interna dos tipos da Hydrex (primitivos, 'lista{T, N}' e 'molde').
 # Implementa __eq__ estrutural para validação de compatibilidade na análise semântica.
-@dataclass
+@dataclass  # "num", "dec", "txt", "bit", "vazio", "lista" ou nome de molde
 class TipoNo:
     nome: str
     elem_tipo: Optional['TipoNo'] = None
@@ -308,7 +308,7 @@ class BinOp:
     esq: Any
     dir: Any
     linha: int
-    tipo_inferido: Optional[TipoNo] = None
+    tipo_inferido: Optional[TipoNo] = None # Preenchido no Semântico e lido no LLVMCodeGen
 
 
 @dataclass

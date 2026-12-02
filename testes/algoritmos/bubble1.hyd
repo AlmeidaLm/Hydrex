@@ -1,0 +1,29 @@
+$& Teste 1: Leitura de 8 inteiros via stdin e ordenação com Bubble Sort &$
+
+rotina principal || -> vazio ~>
+    var vet : lista{num, 8}.
+    var i : num.
+    var j : num.
+    var aux : num.
+    var limite : num.
+
+    varrer i de 0 ate 7 ~>
+        capturar -> vet#i.
+    <~
+
+    varrer i de 0 ate 6 ~>
+        limite #= 6 - i.
+        varrer j de 0 ate limite ~>
+            caso vet#j > vet#(j + 1) ~>
+                aux #= vet#j.
+                vet#j #= vet#(j + 1).
+                vet#(j + 1) #= aux.
+            <~
+        <~
+    <~
+
+    emitir <- "Vetor ordenado (Bubble Sort):".
+    varrer i de 0 ate 7 ~>
+        emitir <- vet#i.
+    <~
+<~

@@ -1,24 +1,33 @@
-$& Nível Intermediário (Item 3.2.e) - Caso de Sucesso &$
-rotina principal || -> vazio ~>
-    var valores : lista{num, 5}.
-    var i : num.
-    var soma : num.
-    i #= 0.
-    soma #= 0.
+$& 3.2(e) Intermediário - Sucesso: Atribuições, caso/senao, varrer e ciclo &$
 
-    emitir <- "Informe 5 numeros inteiros:".
-    ciclo i < tamanho|valores| ~>
-        capturar -> valores#i.
+rotina principal || -> vazio ~>
+    var numeros : lista{num, 5}.
+    var i : num.
+    var pares : num.
+    var impares : num.
+    var soma_acumulada : num.
+
+    pares #= 0.
+    impares #= 0.
+
+    $& Repetição definida (varrer) com leitura e condicional (caso / senao) &$
+    varrer i de 0 ate 4 ~>
+        capturar -> numeros#i.
+        caso (numeros#i % 2) =? 0 ~>
+            incr pares.
+        <~ senao ~>
+            incr impares.
+        <~
+    <~
+
+    $& Repetição condicional (ciclo) para acumular valores &$
+    i #= 0.
+    soma_acumulada #= 0.
+    ciclo i < tamanho|numeros| ~>
+        soma_acumulada #= soma_acumulada + numeros#i.
         incr i.
     <~
 
-    var k : num.
-    varrer k de 0 ate 4 ~>
-        caso valores#k >= 10 ~>
-            soma #= soma + valores#k.
-        <~ senao ~>
-            emitir <- "Valor menor que 10 ignorado: ", valores#k.
-        <~
-    <~
-    emitir <- "Soma dos valores >= 10: ", soma.
+    emitir <- "Total pares: ", pares, " | Total impares: ", impares.
+    emitir <- "Soma acumulada: ", soma_acumulada.
 <~

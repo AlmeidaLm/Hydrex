@@ -1,0 +1,55 @@
+$& Teste 6: Leitura de 8 inteiros via stdin e ordenação com Quick Sort recursivo &$
+
+var vet : lista{num, 8}.
+
+rotina particionar |esq como num, dir como num| -> num ~>
+    var pivo : num.
+    var i : num.
+    var j : num.
+    var aux : num.
+    var fim_loop : num.
+
+    pivo #= vet#dir.
+    i #= esq - 1.
+    fim_loop #= dir - 1.
+
+    varrer j de esq ate fim_loop ~>
+        caso vet#j <= pivo ~>
+            incr i.
+            aux #= vet#i.
+            vet#i #= vet#j.
+            vet#j #= aux.
+        <~
+    <~
+
+    aux #= vet#(i + 1).
+    vet#(i + 1) #= vet#dir.
+    vet#dir #= aux.
+
+    devolver i + 1.
+<~
+
+rotina quicksort |esq como num, dir como num| -> vazio ~>
+    var p : num.
+
+    caso esq < dir ~>
+        p #= exec particionar |esq, dir|.
+        exec quicksort |esq, p - 1|.
+        exec quicksort |p + 1, dir|.
+    <~
+<~
+
+rotina principal || -> vazio ~>
+    var i : num.
+
+    varrer i de 0 ate 7 ~>
+        capturar -> vet#i.
+    <~
+
+    exec quicksort |0, 7|.
+
+    emitir <- "Vetor ordenado (Quick Sort):".
+    varrer i de 0 ate 7 ~>
+        emitir <- vet#i.
+    <~
+<~

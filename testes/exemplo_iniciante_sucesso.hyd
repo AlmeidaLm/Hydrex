@@ -1,24 +1,77 @@
-$& Nível Iniciante (Item 3.2.d) - Caso de Sucesso &$
+$& 3.2(d) Iniciante - Sucesso: Tipos básicos, derivados e todos os operadores &$
+
 molde Ponto ~>
-    x : dec.
-    y : dec.
+    x : num.
+    y : num.
 <~
 
 rotina principal || -> vazio ~>
+    $& Tipos básicos &$
     var a : num.
     var b : num.
-    var p : Ponto.
-    var dist : dec.
+    var r1 : dec.
+    var r2 : dec.
+    var nome : txt.
     var flag : bit.
 
-    emitir <- "Digite dois numeros inteiros (ex: 3 e 4):".
+    $& Tipos derivados: lista e molde &$
+    var vet : lista{num, 3}.
+    var pt : Ponto.
+
+    $& Entrada padrão (stdin) &$
     capturar -> a.
     capturar -> b.
+    capturar -> r1.
+    capturar -> nome.
 
-    p@x #= a ^ 2.
-    p@y #= b ^ 2.
-    dist #= raiz|p@x + p@y|.
-    flag #= (a > 0 e b !=? 0) ou nao (a =? minus 1).
+    $& Atribuição em tipos derivados &$
+    vet#0 #= a.
+    vet#1 #= b.
+    vet#2 #= a + b.
+    pt@x #= 3.
+    pt@y #= 4.
 
-    emitir <- "Soma: ", a + b, " | Resto: ", a % b, " | Distancia: ", dist, " | Flag: ", flag.
+    $& Operadores aritméticos binários (+, -, *, /, %, ^) e unário (minus) &$
+    var soma : num.
+    var sub : num.
+    var mult : num.
+    var div_int : num.
+    var resto : num.
+    var neg : num.
+    var pot : dec.
+
+    soma #= a + b.
+    sub #= a - b.
+    mult #= a * b.
+    div_int #= a / b.
+    resto #= a % b.
+    neg #= minus a.
+    pot #= a ^ 2.
+
+    $& Funções nativas: tamanho, para_num, para_dec, raiz &$
+    var tam_vet : num.
+    var conv_num : num.
+    var hipotenusa : dec.
+
+    tam_vet #= tamanho|vet|.
+    conv_num #= para_num|"42"|.
+    r2 #= para_dec|pt@x * pt@x + pt@y * pt@y|.
+    hipotenusa #= raiz|r2|.
+
+    $& Operadores relacionais (=?, !=?, <, >, <=, >=) e lógicos (e, ou, nao) &$
+    var c1 : bit.
+    var c2 : bit.
+    var c3 : bit.
+
+    c1 #= (a > b) e (r1 >= 0.0).
+    c2 #= (a =? b) ou (a !=? 0).
+    c3 #= nao (a <= b) e (a < 1000).
+    flag #= verdade.
+
+    $& Saída padrão (stdout) &$
+    emitir <- "Usuario: ", nome.
+    emitir <- "Aritmeticos: ", soma, " | ", sub, " | ", mult, " | ", div_int, " | ", resto, " | ", neg.
+    emitir <- "Potencia e Raiz: ", pot, " | ", hipotenusa.
+    emitir <- "Derivados e Nativas: ", vet#2, " | ", tam_vet, " | ", conv_num.
+    emitir <- "Logicos: ", c1, " | ", c2, " | ", c3, " | ", flag.
 <~

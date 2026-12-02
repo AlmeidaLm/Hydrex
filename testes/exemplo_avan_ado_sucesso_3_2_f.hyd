@@ -1,29 +1,44 @@
-$& Nível Avançado (Item 3.2.f) - Caso de Sucesso &$
-fixo PESO como dec #= 2.0.
-var chamadas : num.
+$& 3.2(f) Avançado - Sucesso: Rotinas com tipos básicos/derivados em escopo global e local &$
 
-rotina calcular |v como lista{dec, 4}, n como num| -> dec ~>
-    var total : dec.
-    var idx : num.
-    total #= 0.0.
-    varrer idx de 0 ate n - 1 ~>
-        total #= total + (v#idx * PESO).
+fixo TETO_BONUS como dec #= 1000.0.
+var total_folha : dec.
+
+molde Funcionario ~>
+    id : num.
+    salario_base : dec.
+<~
+
+rotina calcular_liquido |func como Funcionario, bonus como dec| -> dec ~>
+    var bonus_efetivo : dec.
+    var final : dec.
+
+    caso bonus > TETO_BONUS ~>
+        bonus_efetivo #= TETO_BONUS.
+    <~ senao ~>
+        bonus_efetivo #= bonus.
     <~
-    incr chamadas.
-    devolver total / para_dec|n|.
+
+    final #= func@salario_base + bonus_efetivo.
+    total_folha #= total_folha + final.
+    devolver final.
 <~
 
 rotina principal || -> vazio ~>
-    chamadas #= 0.
-    var dados : lista{dec, 4}.
+    var equipe : lista{Funcionario, 2}.
     var i : num.
-    var res : dec.
+    var bonus_in : dec.
+    var liquido : dec.
 
-    emitir <- "Digite 4 numeros reais:".
-    varrer i de 0 ate 3 ~>
-        capturar -> dados#i.
+    total_folha #= 0.0.
+
+    varrer i de 0 ate 1 ~>
+        capturar -> equipe#i@id.
+        capturar -> equipe#i@salario_base.
+        capturar -> bonus_in.
+
+        liquido #= exec calcular_liquido |equipe#i, bonus_in|.
+        emitir <- "Funcionario ID ", equipe#i@id, " -> Liquido: ", liquido.
     <~
 
-    res #= exec calcular|dados, 4|.
-    emitir <- "Media ponderada: ", res, " | Chamadas globais: ", chamadas.
+    emitir <- "Total geral da folha (escopo global): ", total_folha.
 <~
