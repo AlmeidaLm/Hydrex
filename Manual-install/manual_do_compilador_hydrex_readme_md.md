@@ -135,7 +135,7 @@ python3 testes/rodar-testes.py exemplo_iniciante_sucesso.hyd
 ## 4. Suíte de Testes (Sucesso e Erro)
 
 A pasta `testes/` contém os 6 códigos-fonte exigidos pelos itens **3.2.d**, **3.2.e** e **3.2.f**:
-
+A pasta `algoritmos/` contém alguns algoritmos de ordenação
 | Arquivo | Nível | Resultado Esperado | Descrição do Caso de Teste |
 | :--- | :--- | :--- | :--- |
 | `exemplo_iniciante_sucesso.hyd` | Iniciante (3.2.d) | **Sucesso** | Declaração de tipos básicos (`num`, `dec`, `txt`, `bit`), derivados (`molde`, `lista`), operadores aritméticos/lógicos/unários, entrada (`capturar`) e saída (`emitir`). |
