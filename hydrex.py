@@ -726,7 +726,8 @@ class Parser:
             self.consumir("RPAREN", "Esperado ')' fechando expressão agrupada.")
             return expr
         raise HydrexError("Sintático", tok.linha, f"Expressão inválida próxima a '{tok.valor or tok.tipo}'.")
-
+# Hierarquia de precedência de expressões (da menor para a maior prioridade):
+# parse_ou -> parse_e -> parse_rel -> parse_add -> parse_mul -> parse_pot -> parse_un -> parse_primaria
 
 # ==============================================================================
 # 4. ANALISADOR SEMÂNTICO
