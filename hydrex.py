@@ -656,7 +656,7 @@ class Parser:
                 )
             node = BinOp(op.valor, node, dir_node, op.linha)
         return node
-# Eliminação de recursão à esquerda via laço 'while': preserva a associatividade
+# Eliminação de recursão à esquerda via laço 'while' loop interativo (não recursivo): preserva a associatividade
 # à esquerda ((a + b) + c) sem risco de estouro de pilha (stack overflow).
     def parse_add(self) -> Any:
         node = self.parse_mul()
