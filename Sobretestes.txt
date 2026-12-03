@@ -1,0 +1,4 @@
+Para ficar mais fácil rodar os testes a pasta testes contém um script que executa a compilação automática, caso seja 
+necessário adicionar um novo teste é só salvar com a extensão da linguagem .hyd e executar python3 rodar-testes.py
+
+um menu interativo será aberto com as opções
